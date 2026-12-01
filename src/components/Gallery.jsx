@@ -14,14 +14,14 @@ function Clothespin() {
 
 function Card({ item, image, index }) {
   return (
-    <article className="group relative mr-8 w-64 flex-shrink-0 sm:mr-12 sm:w-72 md:w-80">
+    <article className="group relative mr-6 w-60 flex-shrink-0 sm:mr-12 sm:w-72 md:w-80">
       <Clothespin />
       <div
         className={`transform cursor-pointer rounded-sm bg-white p-3 shadow-polaroid transition-all duration-300 group-hover:z-30 group-hover:rotate-0 group-hover:scale-105 ${
           rotations[index % rotations.length]
         }`}
       >
-        <div className="h-80 overflow-hidden bg-stone-900 sm:h-96">
+        <div className="h-72 overflow-hidden bg-stone-900 sm:h-96">
           <img
             alt={item.alt}
             src={image}
@@ -59,7 +59,7 @@ export default function Gallery() {
 
       <div className="relative z-10 w-full">
         <div className="mx-auto mb-12 flex max-w-7xl items-center justify-between px-4 sm:px-8">
-          <div className="rounded-lg border border-stone-300 bg-white/90 px-4 py-2 font-mono text-xs uppercase tracking-widest shadow-sm backdrop-blur-md">
+          <div className="rounded-lg border border-stone-300 bg-white/90 px-3 py-2 font-mono text-[10px] uppercase tracking-wider shadow-sm backdrop-blur-md sm:px-4 sm:text-xs sm:tracking-widest">
             {g.selection} 01-{String(g.items.length).padStart(2, "0")}
           </div>
           <div className="hidden text-right font-mono text-xs tracking-wider text-stone-800 sm:block">
