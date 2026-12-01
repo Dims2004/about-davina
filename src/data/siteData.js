@@ -52,36 +52,119 @@ export const venueMeta = [
 
 // ============================================================
 //  MUSIK
-//  Setiap lagu butuh 2 file, namanya mengikuti `id`:
-//    public/music/<id>.mp3
-//    public/music/covers/<id>.jpg   (cover album, sebaiknya persegi)
-//  Contoh: id "clocks" -> public/music/clocks.mp3 dan
-//          public/music/covers/clocks.jpg
+//  Setiap lagu butuh 2 file, nama file ditulis APA ADANYA
+//  (huruf besar/kecil harus sama persis, penting untuk GitHub Pages):
+//    public/music/<file mp3>
+//    public/music/covers/<file cover>
 //  Urutan di bawah = urutan di playlist.
 // ============================================================
-const song = (id, title, artist) => ({
+const song = (id, title, artist, audioFile, coverFile) => ({
   id,
   title,
   artist,
-  src: img(`music/${id}.mp3`),
-  cover: img(`music/covers/${id}.jpg`),
+  src: img(`music/${encodeURIComponent(audioFile)}`),
+  cover: img(`music/covers/${encodeURIComponent(coverFile)}`),
 });
 
 export const musicTracks = [
-  song("around-the-world-in-a-day", "Around the World in a Day", "Prince & The Revolution"),
-  song("heaven", "Heaven", "Artis belum diisi"), // CEK: ada banyak lagu berjudul Heaven
-  song("good-goodbye", "Good Goodbye", "Linkin Park ft. Pusha T & Stormzy"),
-  song("stress-relief", "Stress Relief", "Artis belum diisi"), // CEK: artis belum bisa dipastikan
-  song("nicole-kidman", "Nicole Kidman", "ADÉLA"),
-  song("mr-loverman", "Mr. Loverman", "Ricky Montgomery"),
-  song("500-miles", "500 Miles", "Artis belum diisi"), // CEK: ada beberapa versi 500 Miles
-  song("r-u-mine", "R U Mine?", "Arctic Monkeys"),
-  song("whyd-you-only-call-me", "Why'd You Only Call Me When You're High?", "Arctic Monkeys"),
-  song("reflections", "Reflections", "The Neighbourhood"), // CEK: pastikan memang versi ini
-  song("505", "505", "Arctic Monkeys"),
-  song("send-my-love", "Send My Love", "Adele"),
-  song("clocks", "Clocks", "Coldplay"),
-  song("sienna", "Sienna", "The Marías"),
+  song(
+    "around-the-world-in-a-day",
+    "Around the World in a Day",
+    "RM ft. Moses Sumney",
+    "RM 'Around the world in a day (feat. Moses Sumney)' Official MV.mp3",
+    "Around the world in a day - rm.jpg"
+  ),
+  song(
+    "heaven",
+    "Heaven",
+    "Bryan Adams",
+    "Bryan Adams - Heaven.mp3",
+    "Heaven - bryan adams.jpg"
+  ),
+  song(
+    "good-goodbye",
+    "Good Goodbye",
+    "HWASA",
+    "화사 (HWASA) - 'Good Goodbye' MV.mp3",
+    "Good goodbye - hwasa.jpg"
+  ),
+  song(
+    "stress-relief",
+    "Stress Relief",
+    "late night drive home",
+    "late night drive home - Stress Relief (Official Lyric Video).mp3",
+    "Stress relief - late night drive.jpg"
+  ),
+  song(
+    "nicole-kidman",
+    "Nicole Kidman",
+    "ADÉLA",
+    "ADÉLA - Nicole Kidman (Official Music Video).mp3",
+    "Nicole kidman - adela.jpg"
+  ),
+  song(
+    "mr-loverman",
+    "Mr. Loverman",
+    "Ricky Montgomery",
+    "Ricky Montgomery - Mr Loverman (Official Lyric Video).mp3",
+    "Mr loverman - ricky.jpg"
+  ),
+  song(
+    "500-miles",
+    "500 Miles",
+    "Peter, Paul and Mary",
+    "500 Miles (2004 Remaster).mp3",
+    "500 miles - peter paul mary.jpg"
+  ),
+  song(
+    "r-u-mine",
+    "R U Mine?",
+    "Arctic Monkeys",
+    "Arctic Monkeys - R U Mine (Official Video).mp3",
+    "R U mine - artic monkey.jpg"
+  ),
+  song(
+    "whyd-you-only-call-me",
+    "Why'd You Only Call Me When You're High?",
+    "Arctic Monkeys",
+    "Why'd You Only Call Me When You're High - Arctic Monkeys (Lyrics).mp3",
+    "Why's you only call me when you're high - artic monkey.jpg"
+  ),
+  song(
+    "reflections",
+    "Reflections",
+    "The Neighbourhood",
+    "The Neighbourhood - Reflections (Official Audio).mp3",
+    "Reflections - the neighbourhood.jpg"
+  ),
+  song(
+    "505",
+    "505",
+    "Arctic Monkeys",
+    "Arctic Monkeys - 505.mp3",
+    "505 - artic monkey.jpg"
+  ),
+  song(
+    "send-my-love",
+    "Send My Love (To Your New Lover)",
+    "Adele",
+    "Adele - Send My Love (To Your New Lover).mp3",
+    "Send my love -adele.jpg"
+  ),
+  song(
+    "clocks",
+    "Clocks",
+    "Coldplay",
+    "Coldplay - Clocks (Official Video).mp3",
+    "Clocks - coldplay.jpg"
+  ),
+  song(
+    "sienna",
+    "Sienna",
+    "The Marías",
+    "The Marías - Sienna (Visualizer).mp3",
+    "Sienna - the marias.jpg"
+  ),
 ];
 
 export const content = {
