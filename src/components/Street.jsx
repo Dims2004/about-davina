@@ -26,7 +26,7 @@ export default function Street() {
               <span className="font-mono text-lg text-stone-900">→</span>
             </div>
 
-            <<h2 className="mb-8 font-mono text-4xl font-bold uppercase leading-none tracking-tight text-stone-950 min-[400px]:text-5xl sm:text-7xl lg:text-6xl xl:text-[5.5rem]">
+            <h2 className="mb-8 font-mono text-4xl font-bold uppercase leading-none tracking-tight text-stone-950 min-[400px]:text-5xl sm:text-7xl lg:text-6xl xl:text-[5.5rem]">
               {s.titleLines.map((line, i) => (
                 <span key={i} className="block">
                   {line}
