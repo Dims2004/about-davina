@@ -629,10 +629,10 @@ export default function Music() {
               role="dialog"
               aria-label={m.playlist}
               aria-hidden={!menuOpen}
-              className="absolute left-1/2 top-full z-30 mt-4 max-h-[50vh] w-[min(88vw,340px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-stone-300/60 bg-white/90 p-2 text-left text-stone-900 shadow-2xl backdrop-blur-md"
+              className="fixed left-1/2 top-1/2 z-50 max-h-[65vh] w-[min(88vw,360px)] overflow-y-auto overscroll-contain rounded-2xl border border-stone-300/60 bg-white/95 p-2 text-left text-stone-900 shadow-2xl backdrop-blur-md"
               style={{
                 opacity: menuOpen ? 1 : 0,
-                transform: `translate(-50%, ${menuOpen ? "0" : "-8px"})`,
+                transform: `translate(-50%, ${menuOpen ? "-50%" : "-46%"})`,
                 visibility: menuOpen ? "visible" : "hidden",
                 pointerEvents: menuOpen ? "auto" : "none",
                 transition: `opacity 300ms ease, transform 300ms ease, visibility 0s linear ${
