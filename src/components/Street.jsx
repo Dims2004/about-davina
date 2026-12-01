@@ -16,7 +16,7 @@ export default function Street() {
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-8">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
           {/* Kiri */}
-          <div className="relative rounded-2xl border border-stone-300 bg-[#EDE7DA] p-8 shadow-paper sm:p-12 lg:col-span-5">
+          <div className="relative rounded-2xl border border-stone-300 bg-[#EDE7DA] p-6 shadow-paper sm:p-12 lg:col-span-5">
             <div className="pointer-events-none absolute -left-4 -top-10 z-20 h-28 w-12 -rotate-12 rounded-full border-[6px] border-stone-400 bg-transparent shadow-lg" />
 
             <div className="mb-8 flex items-center gap-4">
@@ -26,7 +26,7 @@ export default function Street() {
               <span className="font-mono text-lg text-stone-900">→</span>
             </div>
 
-            <h2 className="mb-8 font-mono text-5xl font-bold uppercase leading-none tracking-tight text-stone-950 sm:text-7xl md:text-[5.5rem]">
+            <<h2 className="mb-8 font-mono text-4xl font-bold uppercase leading-none tracking-tight text-stone-950 min-[400px]:text-5xl sm:text-7xl lg:text-6xl xl:text-[5.5rem]">
               {s.titleLines.map((line, i) => (
                 <span key={i} className="block">
                   {line}
