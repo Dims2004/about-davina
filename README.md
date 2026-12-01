@@ -1,4 +1,4 @@
-# Davina Antasya | Creative Portfolio
+# Davina Anastasya | Creative Portfolio
 
 Website portofolio dengan React, Vite, dan Tailwind CSS.
 
