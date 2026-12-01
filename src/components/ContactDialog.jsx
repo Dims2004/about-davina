@@ -13,7 +13,7 @@ const ContactDialog = forwardRef(function ContactDialog(_, ref) {
   return (
     <dialog
       ref={ref}
-      className="w-full max-w-lg overflow-hidden rounded-2xl border border-stone-700 bg-[#FAF7F0] p-0 text-ink shadow-2xl backdrop:bg-stone-950/80"
+      className="max-h-[90svh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-stone-700 bg-[#FAF7F0] p-0 text-ink shadow-2xl backdrop:bg-stone-950/80"
     >
       <div className="flex items-center justify-between border-b border-stone-800 bg-stone-900 p-4 px-6 text-stone-100">
         <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider">
