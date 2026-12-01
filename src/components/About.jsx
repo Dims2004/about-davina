@@ -18,7 +18,7 @@ export default function About() {
           {/* Halaman kiri */}
           <div className="relative flex flex-col items-center justify-center border-b border-stone-300 bg-stone-100/50 p-6 sm:p-10 md:col-span-6 md:border-b-0 md:border-r">
             <div className="washi-tape absolute -top-2 left-1/3 z-10 h-6 w-32 -rotate-3" />
-            <div className="relative h-[400px] w-full overflow-hidden rounded-lg bg-white p-3 shadow-polaroid sm:h-[480px]">
+            <div className="relative h-[340px] w-full overflow-hidden rounded-lg bg-white p-3 shadow-polaroid sm:h-[480px]">
               <img
                 alt={about.photoAlt}
                 src={images.aboutPhoto}
