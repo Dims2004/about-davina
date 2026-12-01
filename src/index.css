@@ -3,8 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    overflow-x: clip;
+  }
   body {
-    @apply bg-[#181816] font-sans text-ink antialiased;
+    @apply overflow-x-hidden bg-[#181816] font-sans text-ink antialiased;
   }
   ::selection {
     @apply bg-folderYellow text-black;
@@ -68,9 +71,14 @@
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
       box-shadow 0.35s ease;
   }
-  .tilt-card:hover {
-    transform: translateY(-8px) rotate(0deg) scale(1.02);
-    box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.22);
+
+  /* Efek hover hanya untuk perangkat dengan mouse,
+     supaya tidak "tersangkut" setelah disentuh di HP */
+  @media (hover: hover) {
+    .tilt-card:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.02);
+      box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.22);
+    }
   }
 
   /* ===== Gallery marquee (eskalator) ===== */
