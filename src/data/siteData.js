@@ -196,21 +196,21 @@ export const musicTracks = [
     "SaWaDiKa.jpg"
   ),
   song(
-    "lucky-girl-syndrome",
+    "lucky girl syndrome",
     "Lucky Girl Syndrome",
     "ILLIT",
     "Lucky Girl Syndrome.mp3",
     "Lucky Girl Syndrome.jpg"
   ),
   song(
-    "not-cute-anymore",
+    "not cute anymore",
     "NOT CUTE ANYMORE",
     "ILLIT",
     "NOT CUTE ANYMORE.mp3",
     "NOT CUTE ANYMORE.jpg"
   ),
   song(
-    "lampu-merah",
+    "lampu merah",
     "Lampu Merah",
     "The Lantis",
     "The Lantis - Lampu Merah.mp3",
