@@ -65,7 +65,7 @@ const song = (id, title, artist, audioFile, coverFile) => ({
   artist,
   src: img(`music/${encodeURIComponent(audioFile)}`),
   cover: img(`music/covers/${encodeURIComponent(coverFile)}`),
-  lyrics: img(`lyrics/${id}.txt`),
+  lyrics: img(`lyrics/${id}`),
 });
 
 export const musicTracks = [
