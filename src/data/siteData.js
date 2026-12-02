@@ -56,6 +56,7 @@ export const venueMeta = [
 //  (huruf besar/kecil harus sama persis, penting untuk GitHub Pages):
 //    public/music/<file mp3>
 //    public/music/covers/<file cover>
+//  Lirik (opsional): public/lyrics/<id>.txt
 //  Urutan di bawah = urutan di playlist.
 // ============================================================
 const song = (id, title, artist, audioFile, coverFile) => ({
@@ -64,6 +65,7 @@ const song = (id, title, artist, audioFile, coverFile) => ({
   artist,
   src: img(`music/${encodeURIComponent(audioFile)}`),
   cover: img(`music/covers/${encodeURIComponent(coverFile)}`),
+  lyrics: img(`lyrics/${id}.txt`),
 });
 
 export const musicTracks = [
@@ -72,7 +74,7 @@ export const musicTracks = [
     "Around the World in a Day",
     "RM ft. Moses Sumney",
     "RM 'Around the world in a day (feat. Moses Sumney)' Official MV.mp3",
-    "Around the world in a dayrm.jpg"
+    "Around the world in a day - rm.jpg"
   ),
   song(
     "heaven",
@@ -303,6 +305,10 @@ export const content = {
       playlist: "Playlist",
       playlistTitle: "PLAYLIST",
       seek: "Seek",
+      lyrics: "Lyrics",
+      hideLyrics: "Hide lyrics",
+      lyricsLoading: "Loading lyrics...",
+      lyricsEmpty: "Lyrics not available yet",
     },
     contact: {
       header: "Studio Dispatch",
@@ -468,6 +474,10 @@ export const content = {
       playlist: "Daftar lagu",
       playlistTitle: "DAFTAR LAGU",
       seek: "Geser posisi lagu",
+      lyrics: "Lirik",
+      hideLyrics: "Sembunyikan lirik",
+      lyricsLoading: "Memuat lirik...",
+      lyricsEmpty: "Lirik belum tersedia",
     },
     contact: {
       header: "Kiriman Studio",
