@@ -34,6 +34,57 @@ const readLiked = () => {
   }
 };
 
+/* ---------- lirik: baca format LRC (berwaktu) atau teks biasa ---------- */
+const TIME_RE = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+const META_RE = /^\s*\[([a-z]+):([^\]]*)\]\s*$/i;
+
+const parseLrc = (raw) => {
+  const rows = String(raw || "").replace(/^\uFEFF/, "").split(/\r?\n/);
+  const lines = [];
+  let offset = 0;
+  for (const row of rows) {
+    const meta = row.match(META_RE);
+    if (meta) {
+      if (meta[1].toLowerCase() === "offset") offset = parseInt(meta[2], 10) || 0;
+      continue;
+    }
+    const stamps = [...row.matchAll(TIME_RE)];
+    if (!stamps.length) continue;
+    const text = row
+      .replace(TIME_RE, "")
+      .replace(/<\d+:\d+(?:[.:]\d+)?>/g, "")
+      .trim();
+    for (const st of stamps) {
+      const frac = st[3] ? Number(`0.${st[3]}`) : 0;
+      lines.push({ t: Number(st[1]) * 60 + Number(st[2]) + frac - offset / 1000, text });
+    }
+  }
+  lines.sort((a, b) => a.t - b.t);
+  if (lines.length >= 2) return { synced: true, lines, text: "" };
+  const plain = String(raw || "")
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .filter((r) => !META_RE.test(r))
+    .join("\n")
+    .replace(TIME_RE, "")
+    .trim();
+  return { synced: false, lines: [], text: plain };
+};
+
+const fetchLyricsText = async (base, signal) => {
+  for (const ext of [".lrc", ".txt"]) {
+    try {
+      const r = await fetch(base + ext, { signal });
+      const type = r.headers.get("content-type") || "";
+      // saat dev, file yang tidak ada dibalas halaman HTML: anggap tidak ada
+      if (r.ok && !type.includes("text/html")) return await r.text();
+    } catch (err) {
+      if (err && err.name === "AbortError") throw err;
+    }
+  }
+  return "";
+};
+
 const svgProps = {
   viewBox: "0 0 24 24",
   fill: "none",
@@ -118,8 +169,11 @@ export default function Music() {
   const [titleText, setTitleText] = useState(m.idleTitle);
   const [titleVisible, setTitleVisible] = useState(true);
   const [lyricsOpen, setLyricsOpen] = useState(false);
-  const [lyrics, setLyrics] = useState({ status: "idle", text: "" });
+  const [lyrics, setLyrics] = useState({ status: "idle", text: "", lines: [], synced: false });
+  const [activeLine, setActiveLine] = useState(-1);
   const lyricsRef = useRef(null);
+  const linesRef = useRef([]);
+  const activeRef = useRef(-1);
 
   const audioRef = useRef(null);
   const recordRef = useRef(null);
@@ -146,6 +200,30 @@ export default function Music() {
     bar.style.transform = `scaleX(${ratio})`;
   }, []);
 
+  /* ---------- lirik: cari baris yang sedang dinyanyikan ---------- */
+  const syncLyrics = useCallback(() => {
+    const a = audioRef.current;
+    const lines = linesRef.current;
+    if (!a || !lines.length) return;
+    const now = a.currentTime;
+    let lo = 0;
+    let hi = lines.length - 1;
+    let idx = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (lines[mid].t <= now) {
+        idx = mid;
+        lo = mid + 1;
+      } else {
+        hi = mid - 1;
+      }
+    }
+    if (idx !== activeRef.current) {
+      activeRef.current = idx;
+      setActiveLine(idx);
+    }
+  }, []);
+
   /* ---------- loop animasi: putaran piringan yang mulus ---------- */
   const tick = useCallback(
     (now) => {
@@ -161,13 +239,14 @@ export default function Music() {
         recordRef.current.style.transform = `rotate(${s.angle.toFixed(2)}deg)`;
       }
       syncProgress();
+      syncLyrics();
       if (!playingRef.current && s.vel === 0) {
         loopRef.current = 0;
         return;
       }
       loopRef.current = requestAnimationFrame(tick);
     },
-    [syncProgress]
+    [syncProgress, syncLyrics]
   );
 
   const kick = useCallback(() => {
@@ -299,6 +378,15 @@ export default function Music() {
     if (!a || !a.duration) return;
     a.currentTime = (Number(e.target.value) / 1000) * a.duration;
     syncProgress();
+    syncLyrics();
+  };
+
+  const seekToLine = (t) => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.currentTime = Math.max(0, t);
+    syncProgress();
+    syncLyrics();
   };
 
   // handler terbaru untuk listener yang dipasang sekali (ended, media session)
@@ -320,6 +408,7 @@ export default function Music() {
 
     const onTime = () => {
       syncProgress();
+      syncLyrics();
       const cur = Math.floor(a.currentTime || 0);
       const dur = Math.floor(a.duration || 0) || 0;
       setTime((p) => (p.cur === cur && p.dur === dur ? p : { cur, dur }));
@@ -373,31 +462,52 @@ export default function Music() {
     return () => clearTimeout(id);
   }, [hasStarted, index, m.idleTitle, track]);
 
-  /* ---------- muat lirik dari public/lyrics/<id>.txt ---------- */
+  /* ---------- muat lirik dari public/lyrics/<id>.lrc (atau .txt) ---------- */
   useEffect(() => {
+    linesRef.current = [];
+    activeRef.current = -1;
+    setActiveLine(-1);
     if (!lyricsOpen || !track) return undefined;
+
     const abort = new AbortController();
-    setLyrics({ status: "loading", text: "" });
+    setLyrics({ status: "loading", text: "", lines: [], synced: false });
     if (lyricsRef.current) lyricsRef.current.scrollTop = 0;
 
-    fetch(track.lyrics, { signal: abort.signal })
-      .then((r) => {
-        const type = r.headers.get("content-type") || "";
-        // saat dev, file yang tidak ada dibalas halaman HTML: anggap tidak ada
-        if (!r.ok || type.includes("text/html")) throw new Error("none");
-        return r.text();
-      })
-      .then((text) => {
-        const clean = text.replace(/^\uFEFF/, "").trim();
-        setLyrics(clean ? { status: "ok", text: clean } : { status: "none", text: "" });
+    fetchLyricsText(track.lyrics, abort.signal)
+      .then((raw) => {
+        const parsed = parseLrc(raw);
+        if (!parsed.synced && !parsed.text) {
+          setLyrics({ status: "none", text: "", lines: [], synced: false });
+          return;
+        }
+        linesRef.current = parsed.synced ? parsed.lines : [];
+        setLyrics({ status: "ok", ...parsed });
+        syncLyrics();
       })
       .catch((err) => {
         if (err && err.name === "AbortError") return;
-        setLyrics({ status: "none", text: "" });
+        setLyrics({ status: "none", text: "", lines: [], synced: false });
       });
 
     return () => abort.abort();
-  }, [lyricsOpen, track]);
+  }, [lyricsOpen, track, syncLyrics]);
+
+  /* ---------- lirik: gulir otomatis ke baris yang aktif ---------- */
+  useEffect(() => {
+    const box = lyricsRef.current;
+    if (!lyricsOpen || !box || !lyrics.synced) return;
+    const behavior = reduceMotion ? "auto" : "smooth";
+    if (activeLine < 0) {
+      box.scrollTo({ top: 0, behavior });
+      return;
+    }
+    const el = box.querySelector(`[data-i="${activeLine}"]`);
+    if (!el) return;
+    box.scrollTo({
+      top: el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2,
+      behavior,
+    });
+  }, [activeLine, lyricsOpen, lyrics.synced, reduceMotion]);
 
   /* ---------- tutup playlist: klik di luar / Escape ---------- */
   useEffect(() => {
@@ -654,16 +764,33 @@ export default function Music() {
               </p>
               <div
                 ref={lyricsRef}
-                className="max-h-[40vh] overflow-y-auto overscroll-contain whitespace-pre-line px-2 py-3 text-base leading-relaxed [scrollbar-width:thin] sm:text-lg"
+                className="relative max-h-[40vh] overflow-y-auto overscroll-contain px-2 text-base leading-relaxed [scrollbar-width:none] sm:text-lg [&::-webkit-scrollbar]:hidden"
                 style={{
                   WebkitMaskImage:
-                    "linear-gradient(transparent, #000 8%, #000 92%, transparent)",
+                    "linear-gradient(transparent, #000 12%, #000 88%, transparent)",
                   maskImage:
-                    "linear-gradient(transparent, #000 8%, #000 92%, transparent)",
+                    "linear-gradient(transparent, #000 12%, #000 88%, transparent)",
                 }}
               >
-                {lyrics.status === "ok" ? (
-                  lyrics.text
+                {lyrics.status === "ok" && lyrics.synced ? (
+                  <div className="py-[16vh]">
+                    {lyrics.lines.map((ln, i) => (
+                      <p
+                        key={i}
+                        data-i={i}
+                        onClick={() => seekToLine(ln.t)}
+                        className={`cursor-pointer py-1 transition-all duration-500 ${
+                          i === activeLine
+                            ? "scale-105 font-semibold opacity-100"
+                            : "opacity-35 hover:opacity-70"
+                        }`}
+                      >
+                        {ln.text || "♪"}
+                      </p>
+                    ))}
+                  </div>
+                ) : lyrics.status === "ok" ? (
+                  <div className="whitespace-pre-line py-3">{lyrics.text}</div>
                 ) : (
                   <span className="font-mono text-xs uppercase tracking-[0.2em] opacity-70">
                     {lyrics.status === "none" ? m.lyricsEmpty : m.lyricsLoading}
