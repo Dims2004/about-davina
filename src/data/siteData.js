@@ -74,7 +74,7 @@ export const musicTracks = [
     "Around the World in a Day",
     "RM ft. Moses Sumney",
     "RM 'Around the world in a day (feat. Moses Sumney)' Official MV.mp3",
-    "Around the world in a day - rm.jpg"
+    "Around the world in a dayrm.jpg"
   ),
   song(
     "heaven",
