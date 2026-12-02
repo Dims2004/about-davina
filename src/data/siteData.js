@@ -167,6 +167,55 @@ export const musicTracks = [
     "The Marías - Sienna (Visualizer).mp3",
     "Sienna - the marias.jpg"
   ),
+    song(
+    "cherish",
+    "Cherish (My Love)",
+    "ILLIT",
+    "Cherish My Love.mp3",
+    "Cherish My Love.jpg"
+  ),
+  song(
+    "joyride",
+    "JoyRide",
+    "CORTIS",
+    "CORTIS JoyRide Easy Lyrics.mp3",
+    "JoyRide.jpg"
+  ),
+  song(
+    "tnt",
+    "TNT",
+    "CORTIS",
+    "CORTIS TNT Easy Lyrics.mp3",
+    "TNT.jpg"
+  ),
+  song(
+    "sawadika",
+    "SaWaDiKa",
+    "LISA",
+    "LISA SaWaDiKa Lyrics.mp3",
+    "SaWaDiKa.jpg"
+  ),
+  song(
+    "lucky-girl-syndrome",
+    "Lucky Girl Syndrome",
+    "ILLIT",
+    "Lucky Girl Syndrome.mp3",
+    "Lucky Girl Syndrome.jpg"
+  ),
+  song(
+    "not-cute-anymore",
+    "NOT CUTE ANYMORE",
+    "ILLIT",
+    "NOT CUTE ANYMORE.mp3",
+    "NOT CUTE ANYMORE.jpg"
+  ),
+  song(
+    "lampu-merah",
+    "Lampu Merah",
+    "The Lantis",
+    "The Lantis - Lampu Merah.mp3",
+    "Lampu Merah.jpg"
+  ),
 ];
 
 export const content = {
