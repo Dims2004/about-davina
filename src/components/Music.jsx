@@ -172,25 +172,36 @@ export default function Music() {
     const a = audioRef.current;
     if (!a) return;
     cancelAnimationFrame(fadeRef.current);
+
+    const setVol = (v) => {
+      try {
+        a.volume = Math.min(1, Math.max(0, v));
+      } catch {
+        // beberapa browser (mis. iOS) mengabaikan pengaturan volume
+      }
+    };
+
     if (document.hidden) {
-      a.volume = target;
+      setVol(target);
       if (done) done();
       return;
     }
+
     const from = a.volume;
     const start = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, (now - start) / ms);
-      a.volume = from + (target - from) * k;
+    const step = () => {
+      const k = Math.min(1, Math.max(0, (performance.now() - start) / ms));
+      setVol(from + (target - from) * k);
       if (k < 1) {
         fadeRef.current = requestAnimationFrame(step);
-      } else if (done) {
-        done();
+      } else {
+        setVol(target);
+        if (done) done();
       }
     };
     fadeRef.current = requestAnimationFrame(step);
   };
-
+  /* ---------- kontrol pemutar ---------- */
   /* ---------- kontrol pemutar ---------- */
   const startPlayback = () => {
     const a = audioRef.current;
@@ -200,18 +211,31 @@ export default function Music() {
     setIsPlaying(true);
     playingRef.current = true;
     kick();
-    if (a.paused) a.volume = 0;
+    cancelAnimationFrame(fadeRef.current);
+    if (a.paused) {
+      try {
+        a.volume = 0;
+      } catch {
+        // abaikan
+      }
+    }
     const p = a.play();
     if (p && p.then) {
-      p.then(() => fadeVolume(1, 900)).catch((err) => {
+      p.then(() => {
+        if (playingRef.current) fadeVolume(1, 900);
+      }).catch((err) => {
         if (err && err.name === "AbortError") return;
         playingRef.current = false;
         setIsPlaying(false);
+        try {
+          a.volume = 1;
+        } catch {
+          // abaikan
+        }
         if (err && err.name === "NotSupportedError") setError(true);
       });
     }
   };
-
   const pausePlayback = () => {
     const a = audioRef.current;
     setIsPlaying(false);
