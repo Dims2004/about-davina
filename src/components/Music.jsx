@@ -78,6 +78,12 @@ const MoreIcon = () => (
   </svg>
 );
 
+const LyricsIcon = () => (
+  <svg {...svgProps}>
+    <path d="M4 6h16M4 11h10M4 16h16M4 21h8" />
+  </svg>
+);
+
 function IconBtn({ label, onClick, children, pressed }) {
   return (
     <button
@@ -111,6 +117,9 @@ export default function Music() {
   const [reduceMotion, setReduceMotion] = useState(false);
   const [titleText, setTitleText] = useState(m.idleTitle);
   const [titleVisible, setTitleVisible] = useState(true);
+  const [lyricsOpen, setLyricsOpen] = useState(false);
+  const [lyrics, setLyrics] = useState({ status: "idle", text: "" });
+  const lyricsRef = useRef(null);
 
   const audioRef = useRef(null);
   const recordRef = useRef(null);
@@ -201,7 +210,7 @@ export default function Music() {
     };
     fadeRef.current = requestAnimationFrame(step);
   };
-  /* ---------- kontrol pemutar ---------- */
+
   /* ---------- kontrol pemutar ---------- */
   const startPlayback = () => {
     const a = audioRef.current;
@@ -236,6 +245,7 @@ export default function Music() {
       });
     }
   };
+
   const pausePlayback = () => {
     const a = audioRef.current;
     setIsPlaying(false);
@@ -362,6 +372,32 @@ export default function Music() {
     }, 350);
     return () => clearTimeout(id);
   }, [hasStarted, index, m.idleTitle, track]);
+
+  /* ---------- muat lirik dari public/lyrics/<id>.txt ---------- */
+  useEffect(() => {
+    if (!lyricsOpen || !track) return undefined;
+    const abort = new AbortController();
+    setLyrics({ status: "loading", text: "" });
+    if (lyricsRef.current) lyricsRef.current.scrollTop = 0;
+
+    fetch(track.lyrics, { signal: abort.signal })
+      .then((r) => {
+        const type = r.headers.get("content-type") || "";
+        // saat dev, file yang tidak ada dibalas halaman HTML: anggap tidak ada
+        if (!r.ok || type.includes("text/html")) throw new Error("none");
+        return r.text();
+      })
+      .then((text) => {
+        const clean = text.replace(/^\uFEFF/, "").trim();
+        setLyrics(clean ? { status: "ok", text: clean } : { status: "none", text: "" });
+      })
+      .catch((err) => {
+        if (err && err.name === "AbortError") return;
+        setLyrics({ status: "none", text: "" });
+      });
+
+    return () => abort.abort();
+  }, [lyricsOpen, track]);
 
   /* ---------- tutup playlist: klik di luar / Escape ---------- */
   useEffect(() => {
@@ -611,18 +647,44 @@ export default function Music() {
             {m.tag}
           </p>
 
-          <h2
-            className="mx-auto max-w-[14ch] break-words uppercase leading-[1.05] tracking-[0.04em] [text-wrap:balance]"
-            style={{
-              fontFamily: '"Marcellus", "Cormorant Garamond", Georgia, serif',
-              fontSize: "clamp(2.4rem, 6.2vw, 6.2rem)",
-              opacity: titleVisible ? 1 : 0,
-              transform: titleVisible ? "translateY(0)" : "translateY(10px)",
-              transition: "opacity 450ms ease, transform 450ms ease",
-            }}
-          >
-            {titleText}
-          </h2>
+          {lyricsOpen ? (
+            <div className="mx-auto w-[min(86vw,420px)]">
+              <p className="mb-3 truncate font-mono text-[11px] uppercase tracking-[0.3em] opacity-70">
+                {track.title}
+              </p>
+              <div
+                ref={lyricsRef}
+                className="max-h-[40vh] overflow-y-auto overscroll-contain whitespace-pre-line px-2 py-3 text-base leading-relaxed [scrollbar-width:thin] sm:text-lg"
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(transparent, #000 8%, #000 92%, transparent)",
+                  maskImage:
+                    "linear-gradient(transparent, #000 8%, #000 92%, transparent)",
+                }}
+              >
+                {lyrics.status === "ok" ? (
+                  lyrics.text
+                ) : (
+                  <span className="font-mono text-xs uppercase tracking-[0.2em] opacity-70">
+                    {lyrics.status === "none" ? m.lyricsEmpty : m.lyricsLoading}
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <h2
+              className="mx-auto max-w-[14ch] break-words uppercase leading-[1.05] tracking-[0.04em] [text-wrap:balance]"
+              style={{
+                fontFamily: '"Marcellus", "Cormorant Garamond", Georgia, serif',
+                fontSize: "clamp(2.4rem, 6.2vw, 6.2rem)",
+                opacity: titleVisible ? 1 : 0,
+                transform: titleVisible ? "translateY(0)" : "translateY(10px)",
+                transition: "opacity 450ms ease, transform 450ms ease",
+              }}
+            >
+              {titleText}
+            </h2>
+          )}
 
           {/* Pill player */}
           <div ref={wrapRef} className="relative mt-8 inline-block md:mt-10">
@@ -642,6 +704,13 @@ export default function Music() {
               </IconBtn>
               <IconBtn label={m.next} onClick={goNext}>
                 <NextIcon />
+              </IconBtn>
+              <IconBtn
+                label={lyricsOpen ? m.hideLyrics : m.lyrics}
+                pressed={lyricsOpen}
+                onClick={() => setLyricsOpen((v) => !v)}
+              >
+                <LyricsIcon />
               </IconBtn>
               <IconBtn label={m.playlist} pressed={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
                 <MoreIcon />
